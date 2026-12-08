@@ -32,6 +32,8 @@ Skriv lösning, egna tester, Dockerfile och README under `days/01/manual/` eller
 
 För testmiljön kan en repository variable `ADVENT_API_URL` peka på test-API:ts `/api/v1/github/push`. Standard är produktion på `https://aoc.artofcode.se/api/v1/github/push`. GitHub Actions behöver `contents: read` och `id-token: write`, vilket redan är angivet i workflowet. Token skapas kortvarigt av GitHub; du ska inte skapa en egen nyckel.
 
+**Kör din agent i GitHub Actions?** Om den pushar med `GITHUB_TOKEN` behöver den också starta publiceringsworkflowet efter pushen. Se [exemplet för agentpushar](agent/README.md).
+
 ## När är analysen färdig?
 
 1. **Du är registrerad.** `advent.json` innehåller rätt år och ditt numeriska AoC-ID. Repot är publikt på ditt personliga GitHub-konto och ID:t finns i vår AoC-grupp för samma år.

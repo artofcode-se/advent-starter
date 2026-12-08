@@ -24,6 +24,46 @@ Lägg in dina faktiska kommandon för installation, en agentkörning och tester.
 - Visa hur man ändrar en instruktion, byter modell och återupptar en avbruten körning.
 - Beskriv ett förbättringsförslag och vad du har lärt dig av tidigare försök.
 
+## Agentpushar från GitHub Actions
+
+När du pushar från din dator startar **Publicera Advent-lösningar** automatiskt.
+Om agenten körs i GitHub Actions och pushar med jobbets `GITHUB_TOKEN` startar
+GitHub däremot inte ett nytt push-workflow. Det förhindrar oändliga kedjor av körningar.
+
+Låt därför **agentens eget workflow** starta `advent.yml` uttryckligen efter en lyckad
+push till repots default branch. Det är samma publiceringsflöde som när du pushar själv.
+
+Ge agentjobbet dessa rättigheter (behåll andra rättigheter som just din agent behöver):
+
+```yaml
+permissions:
+  contents: write
+  actions: write
+```
+
+Lägg detta steg **efter steget som committar och pushar lösningen**:
+
+```yaml
+- name: Starta kodanalysen efter push
+  env:
+    GH_TOKEN: ${{ github.token }}
+    GH_REPO: ${{ github.repository }}
+    DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+  run: gh workflow run advent.yml --ref "$DEFAULT_BRANCH"
+```
+
+Exemplet använder GitHub CLI (`gh`), som finns på GitHubs `ubuntu-latest`-runner.
+Ingen extra personlig GitHub-nyckel behövs för detta steg. Behåll
+`.github/workflows/advent.yml`, dess `workflow_dispatch` och `id-token: write`.
+Kör inte `publish.py` direkt från agentens eget workflow: vårt API förväntar sig
+identiteten från `advent.yml`, som också får rätt commit när det startas på default branch.
+
+Om koden redan är pushad men analysen inte startade kan du välja
+**Actions → Publicera Advent-lösningar → Run workflow** och repots default branch.
+AoC-godkännandet krävs fortfarande innan kodanalysen kan bli färdig.
+
+[GitHubs beskrivning av GITHUB_TOKEN och workflow-triggers](https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/trigger-a-workflow).
+
 ## Data och rapporter
 
 Spara dagens lösning i `days/01/agent/`. Cachelagra AoC-material i `.private/`, respektera väntetider och stoppa återkommande fel. Kör inte loopar som gissar svar.
